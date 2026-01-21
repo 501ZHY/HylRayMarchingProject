@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "{34289932-409D-795D-F7DA-43A3121556DF}",
+	"Category": "",
+	"Description": "",
+	"Modules": [
+		{
+			"Name": "HylP_RayMarching",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ModelingToolsEditorMode",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		}
+	]
+}
