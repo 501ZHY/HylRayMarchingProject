@@ -12,6 +12,9 @@ struct FHylCloudRenderData
 	float CloudNoiseTilling = 0.0f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	float CloudNoiseStrength = 0.0f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	float CloudNoisePower = 0.0f;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)

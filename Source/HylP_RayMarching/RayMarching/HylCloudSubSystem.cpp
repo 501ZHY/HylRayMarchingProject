@@ -31,6 +31,7 @@ void UHylCloudSubSystem::SetCloudData(const FHylCloudRenderData& InData)
 		if (InData.CloudNoiseTexture && InData.CloudNoiseTexture->GetResource())
 		{
 			CloudExtension->CloudData.CloudNoiseTexture = InData.CloudNoiseTexture->GetResource()->GetTextureRHI();
+		
 		}
 		else
 		{

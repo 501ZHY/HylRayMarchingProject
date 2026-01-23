@@ -87,6 +87,7 @@ void AHylRayMarchingGlobalCloud::PushDataToSubSystem()
 
 	Data.CloudNoiseTilling = CloudNoiseTilling;
 	Data.CloudNoisePower = CloudNoisePower;
+	Data.CloudNoiseStrength = CloudNoiseStrength;
 
 	MySubsystem->SetCloudData(Data);
 }

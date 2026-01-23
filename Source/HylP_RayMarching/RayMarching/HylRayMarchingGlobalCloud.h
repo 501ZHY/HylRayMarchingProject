@@ -22,6 +22,9 @@ public:
 	float CloudNoiseTilling;
 	
 	UPROPERTY(EditAnywhere, Category = "HylCloud")
+	float CloudNoiseStrength;
+	
+	UPROPERTY(EditAnywhere, Category = "HylCloud")
 	float CloudNoisePower;
 	
 	UPROPERTY(EditAnywhere, Category = "HylCloud")
