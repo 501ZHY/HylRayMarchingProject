@@ -55,6 +55,13 @@ void AHylRayMarchingGlobalCloud::PostEditChangeProperty(FPropertyChangedEvent& P
 	
 	PushDataToSubSystem();
 }
+
+void AHylRayMarchingGlobalCloud::BeginDestroy()
+{
+	Steps = 0.0f;
+	PushDataToSubSystem();
+	Super::BeginDestroy();
+}
 #endif
 
 
@@ -76,9 +83,9 @@ void AHylRayMarchingGlobalCloud::PushDataToSubSystem()
 
 	// 准备数据包
 	FHylCloudRenderData Data;
-
-	Data.CloudNoiseTexture = NoiseTexture; 
-
+	
+	Data.CloudNoiseTexture = NoiseTexture;
+	
 	Data.Steps = Steps;
 	Data.CloudColor = CloudColor;
 

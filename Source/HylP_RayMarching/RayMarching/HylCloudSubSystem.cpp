@@ -27,21 +27,29 @@ void UHylCloudSubSystem::SetCloudData(const FHylCloudRenderData& InData)
 {
 	if (CloudExtension.IsValid())
 	{
+		
+		FCloudRenderThreadData RenderThreadData;
         
 		if (InData.CloudNoiseTexture && InData.CloudNoiseTexture->GetResource())
 		{
-			CloudExtension->CloudData.CloudNoiseTexture = InData.CloudNoiseTexture->GetResource()->GetTextureRHI();
+			RenderThreadData.CloudNoiseTexture = InData.CloudNoiseTexture->GetResource()->GetTextureRHI();
 		
 		}
 		else
 		{
-			CloudExtension->CloudData.CloudNoiseTexture = nullptr;
+			RenderThreadData.CloudNoiseTexture = nullptr;
 		}
 
-		CloudExtension->CloudData.CloudColor = (FVector3f)InData.CloudColor;
-		CloudExtension->CloudData.Steps = InData.Steps;
-		CloudExtension->CloudData.BoundsMin = (FVector3f)InData.BoundsMin;
-		CloudExtension->CloudData.BoundsMax = (FVector3f)InData.BoundsMax;
+		RenderThreadData.CloudColor = (FVector3f)InData.CloudColor;
+		RenderThreadData.Steps = InData.Steps;
+		RenderThreadData.BoundsMin = (FVector3f)InData.BoundsMin;
+		RenderThreadData.BoundsMax = (FVector3f)InData.BoundsMax;
+		
+		RenderThreadData.CloudNoiseTilling = InData.CloudNoiseTilling;
+		RenderThreadData.CloudNoisePower = InData.CloudNoisePower;
+		RenderThreadData.CloudNoiseStrength = InData.CloudNoiseStrength;
+		
+		CloudExtension->UpdateData_GameThread(RenderThreadData);
 	}
 }
 
@@ -49,6 +57,8 @@ void UHylCloudSubSystem::DisableCloud()
 {
 	if (CloudExtension.IsValid())
 	{
-		CloudExtension->CloudData.Steps = 0.0f;
+		FCloudRenderThreadData RenderThreadData;
+		RenderThreadData.Steps = 0.0f;
+		CloudExtension->UpdateData_GameThread(RenderThreadData);
 	}
 }

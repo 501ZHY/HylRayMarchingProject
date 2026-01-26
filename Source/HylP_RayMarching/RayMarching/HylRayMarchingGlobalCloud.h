@@ -49,6 +49,7 @@ protected:
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
 #endif
 	
+	virtual void BeginDestroy() override;
 
 public:
 	// Called every frame
