@@ -3,6 +3,7 @@
 
 #include "HylDebugSceneCapture.h"
 
+#include "Components/HylCloudComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 
 
@@ -32,15 +33,14 @@ void AHylDebugSceneCapture::Tick(float DeltaTime)
 }
 
 
-void AHylDebugSceneCapture::SetupShadowDebugCamera( FVector PlayerWorldPos, FVector LightDir)
+void AHylDebugSceneCapture::SetupShadowDebugCamera( FVector PlayerWorldPos, FVector LightDir, float ShadowExtentInput, float ShadowDepthInput)
 {
 	if (!SceneCaptureComponent) return;
 
 	// 跟你 C++ 里矩阵保持完全一致的参数
-	float ShadowExtent = 2000.0f; // 20公里 (对应矩阵的 Width/Height)
-	float ShadowDepth  = 1000.0f; // 10公里 (对应矩阵的 ZScale/Offset)
+	float ShadowExtent = ShadowExtentInput; 
+	float ShadowDepth  = ShadowDepthInput; 
 
-	// 1. 位置：从玩家位置，逆着阳光方向往天上退 5 公里
 	FVector CameraPos = PlayerWorldPos - LightDir * (ShadowDepth / 2.0f);
 	SceneCaptureComponent->SetWorldLocation(CameraPos);
 
@@ -63,4 +63,59 @@ void AHylDebugSceneCapture::SetupShadowDebugCamera( FVector PlayerWorldPos, FVec
 	SceneCaptureComponent->ShowFlags.SetPostProcessing(false);
 	SceneCaptureComponent->ShowFlags.SetAtmosphere(false);
 	SceneCaptureComponent->ShowFlags.SetFog(false);
+}
+
+void AHylDebugSceneCapture::SetupShadowDebugCameraTest( FVector LightDir)
+{
+	
+	if (!SceneCaptureComponent || !SceneCaptureComponent->GetWorld())
+	{
+		return;
+	}
+
+	// 1. 如果光照方向无效，给一个默认垂直向下
+	if (LightDir.IsNearlyZero())
+	{
+		LightDir = FVector(0.0f, 0.0f, -1.0f);
+	}
+	LightDir.Normalize();
+
+	// 2. 在游戏线程收集所有云组件的包围盒
+	FBox CloudBounds(EForceInit::ForceInit);
+	for (TObjectIterator<UHylCloudComponent> It; It; ++It)
+	{
+		// 确保是我们当前世界里的云，并且没有被销毁
+		if (It->GetWorld() == SceneCaptureComponent->GetWorld() && !It->IsBeingDestroyed())
+		{
+			// 【核心修改点】：利用你重写的 CalcBounds，配合 GetComponentTransform() 实时算出正确的物理 Box
+			FBoxSphereBounds ComponentBounds = It->CalcBounds(It->GetComponentTransform());
+			CloudBounds += ComponentBounds.GetBox(); 
+		}
+	}
+
+	// 如果场景里没有云，直接跳过
+	if (!CloudBounds.IsValid || CloudBounds.GetExtent().IsNearlyZero())
+	{
+		return;
+	}
+
+	// 3. 计算虚拟相机位置和半径（与渲染线程的 FLookAtMatrix 逻辑 100% 一致）
+	FVector Center = CloudBounds.GetCenter();
+	float Radius = CloudBounds.GetExtent().Size();
+	FVector LightPos = Center - LightDir * Radius;
+
+	// 4. 计算相机的 UpVector 防止万向节死锁
+	FVector UpVector = FVector::UpVector;
+	if (FMath::Abs(FVector::DotProduct(LightDir, UpVector)) > 0.99f)
+	{
+		UpVector = FVector::ForwardVector;
+	}
+
+	// 5. 计算相机旋转
+	FRotator CameraRot = FRotationMatrix::MakeFromXZ(LightDir, UpVector).Rotator();
+
+	// 6. 应用参数到 SceneCaptureComponent2D
+	SceneCaptureComponent->SetWorldLocationAndRotation(LightPos, CameraRot);
+	SceneCaptureComponent->ProjectionType = ECameraProjectionMode::Orthographic;
+	SceneCaptureComponent->OrthoWidth = Radius * 2.0f; // 正交宽度即为整个包围盒对角线的长度
 }

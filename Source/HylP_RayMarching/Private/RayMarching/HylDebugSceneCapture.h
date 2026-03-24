@@ -19,7 +19,11 @@ public:
 	TObjectPtr<USceneCaptureComponent2D> SceneCaptureComponent;
 	
 	UFUNCTION(BlueprintCallable, Category = "HylCloud Debug")
-	void SetupShadowDebugCamera( FVector PlayerWorldPos, FVector LightDir);
+	void SetupShadowDebugCamera( FVector PlayerWorldPos, FVector LightDir, float ShadowExtentInput, float ShadowDepthInput);
+	
+	UFUNCTION(BlueprintCallable, Category = "HylCloud Debug")
+	void SetupShadowDebugCameraTest( FVector LightDir);
+
 
 protected:
 	// Called when the game starts or when spawned
