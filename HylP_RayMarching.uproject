@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "{34289932-409D-795D-F7DA-43A3121556DF}",
+	"EngineAssociation": "{6B88779A-49D7-1835-107A-0D91133D7E31}",
 	"Category": "",
 	"Description": "",
 	"Modules": [
@@ -8,6 +8,16 @@
 			"Name": "HylP_RayMarching",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "GILightingEditor",
+			"Type": "Editor",
+			"LoadingPhase": "PostEngineInit"
+		},
+		{
+			"Name": "GIHQValidationShaders",
+			"Type": "Editor",
+			"LoadingPhase": "PostConfigInit"
 		}
 	],
 	"Plugins": [

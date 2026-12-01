@@ -1,0 +1,45 @@
+#include "/Engine/Public/Platform.ush"
+#include "/Engine/Private/Common.ush"
+#include "/Engine/Private/LightmapHQDecode.ush"
+
+Texture2D<float4> RawColor;
+Texture2D<float4> RawDirection;
+Texture2D<float4> SurfaceNormals;
+Texture2D<float4> NativeHQ;
+SamplerState PointClamp;
+float4 Scale0;
+float4 Add0;
+float4 Scale1;
+float4 Add1;
+float4 UVScaleBias;
+float4 FixedNormals[32];
+uint Width;
+uint Height;
+uint RawPadding;
+uint StartTexel;
+uint TexelCount;
+RWStructuredBuffer<float4> OutputRGB;
+
+[numthreads(128,1,1)]
+void MainCS(uint3 DispatchId : SV_DispatchThreadID)
+{
+    uint Sample = DispatchId.x;
+    if (Sample >= TexelCount * 33) return;
+    uint Texel = StartTexel + Sample / 33;
+    uint DirectionIndex = Sample % 33;
+    uint2 XY = uint2(Texel % Width, Texel / Width);
+    float2 RawUV = (float2(XY)+0.5)/float2(Width,Height);
+    float3 N = DirectionIndex < 32 ? FixedNormals[DirectionIndex].xyz : SurfaceNormals.Load(int3(XY,0)).xyz;
+    float3 Color = max(RawColor.SampleLevel(PointClamp,RawUV,0).rgb,0);
+    float L = dot(Color,float3(0.3,0.59,0.11));
+    if (L < 1e-4) Color=L.xxx;
+    float3 Direction = RawDirection.SampleLevel(PointClamp,RawUV,0).rgb;
+    float3 RawRGB=Color*max(dot(Direction,N.yzx)+0.282095,0);
+    float2 MeshUV=(float2(XY)+0.5-float(RawPadding))/(float2(Width,Height)-2.0*RawPadding);
+    float2 HQ0=(MeshUV*UVScaleBias.xy+UVScaleBias.zw)*float2(1,0.5);
+    float2 HQ1=HQ0+float2(0,0.5);
+    half3 HQRGB,Subsurface;
+    DecodeLightMapHQSamples(NativeHQ.SampleLevel(PointClamp,HQ0,0),NativeHQ.SampleLevel(PointClamp,HQ1,0),Scale0,Add0,Scale1,Add1,N,false,HQRGB,Subsurface);
+    OutputRGB[Sample*2]=float4(RawRGB,1);
+    OutputRGB[Sample*2+1]=float4(HQRGB,1);
+}

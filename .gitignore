@@ -74,3 +74,14 @@ Plugins/**/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+.venv-gi/
+__pycache__/
+
+# GI local environments, frozen experiment copies and generated artifacts
+.venv*/
+GITraining/Backups/
+GITraining/*.log
+GITraining/*.pt
+GITraining/path_map.local.json
+GITraining/active_baseline.json
+PRTLightBakeLog/

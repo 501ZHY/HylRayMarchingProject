@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "name": "B_Supervision_96000",
+  "role": "development_comparison_baseline",
+  "accepted": false,
+  "verdict": "budget_exhausted_unmet",
+  "checkpoint_md5": "6dec782a9fa04ddd9244adc832dcf68a",
+  "model_md5": "4b473c6efff478f68344bd34beaf6152",
+  "prepared_md5": "aa7c8c3558d05a0300847c2bc019f01c",
+  "batch_md5": "25aaebf9635a7cf413f52cf17698f956",
+  "quality_plan_md5": "f7583c298ca4debfe66ff25dfb8d8220",
+  "selected_step": 96000,
+  "recipe": {
+    "architecture": "shared_light",
+    "protocol": "heldout",
+    "shared_revision": "supervised",
+    "rgb_only": true,
+    "physical_light_inputs": false,
+    "decoder_width": 64,
+    "uv_channels": 8
+  },
+  "note": "Accepted as the next development baseline, not as production-quality passed. Frozen best at 96000; latest remains a separate diagnostic."
+}
